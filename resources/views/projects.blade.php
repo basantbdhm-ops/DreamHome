@@ -26,7 +26,27 @@
             </div>
 
             <div class="mt-10 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-                @foreach(config('site.projects') as $project)
+                @php
+                    $projects = \App\Models\AdminProject::where('is_active', true)
+                        ->orderBy('sort_order')
+                        ->get();
+
+                    if ($projects->isEmpty()) {
+                        $projects = collect(config('site.projects'));
+                    } else {
+                        $projects = $projects->map(fn ($project) => [
+                            'name' => $project->name,
+                            'location' => $project->location,
+                            'status' => $project->status,
+                            'bhk' => $project->bhk,
+                            'price' => $project->price,
+                            'possession' => $project->possession,
+                            'rera' => $project->rera,
+                            'image' => $project->image,
+                        ]);
+                    }
+                @endphp
+                @foreach($projects as $project)
                     <article class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
                         <div class="relative">
                             <img src="{{ $project['image'] }}" alt="{{ $project['name'] }} residential project" class="h-52 w-full object-cover" loading="lazy">

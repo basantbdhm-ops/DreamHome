@@ -1,5 +1,27 @@
 @props(['slides' => config('site.hero_slides')])
 
+@php
+    $heroSettings = \App\Models\SiteSetting::whereIn('key', [
+        'hero_heading',
+        'hero_description',
+        'hero_location',
+        'hero_image',
+    ])->pluck('value', 'key')->all();
+
+    $slides = collect($slides)->map(function ($slide, $index) use ($heroSettings) {
+        if ($index === 0) {
+            $slide['headline'] = $heroSettings['hero_heading'] ?? $slide['headline'];
+            $slide['description'] = $heroSettings['hero_description'] ?? $slide['description'];
+            $slide['location'] = $heroSettings['hero_location'] ?? $slide['location'];
+            $slide['image'] = ! empty($heroSettings['hero_image'])
+                ? $heroSettings['hero_image']
+                : $slide['image'];
+        }
+
+        return $slide;
+    })->all();
+@endphp
+
 <section
     x-data="{
         active: 0,
